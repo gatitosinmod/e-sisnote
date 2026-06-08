@@ -1,0 +1,90 @@
+================================================================================
+                    MI COMPRENSIÓN DEL PROYECTO
+                  Sistema de Notas Universitarias
+================================================================================
+
+================================================================================
+1. ¿QUÉ PROBLEMA RESUELVE?
+================================================================================
+
+Organizar notas de clase de forma que sea fácil encontrarlas.
+
+Sin sistema:
+- Notas en carpetas desordenadas
+- No sé de qué curso es cada nota
+- No puedo buscar por tema
+
+Con sistema:
+- Jerarquía clara: Facultad > Ciclo > Curso > Nota
+- Búsqueda por texto
+- Filtros por ciclo/curso
+- Tags para categorizar
+
+================================================================================
+2. ESTRUCTURA DE DATOS
+================================================================================
+
+MODELO RELACIONAL:
+
+Facultad (1) ──→ (N) Ciclo (1) ──→ (N) Curso (1) ──→ (N) Nota
+
+EN MONGODB:
+
+// Cada documento referencia a su padre
+{
+    "_id": "nota123",
+    "title": "Derivadas parciales",
+    "content": "Una derivada parcial...",
+    "course": "curso456",  // ← Referencia
+    "tags": ["cálculo", "derivadas"]
+}
+
+POPULATE:
+Mongoose permite "expandir" las referencias:
+
+Note.find()
+    .populate({
+        path: 'course',
+        populate: { path: 'cycle' }  // Nested
+    });
+
+// Resultado:
+{
+    "title": "Derivadas parciales",
+    "course": {
+        "name": "Cálculo II",
+        "cycle": {
+            "number": 3,
+            "year": 2024
+        }
+    }
+}
+
+================================================================================
+3. PATRONES QUE APRENDÍ
+================================================================================
+
+1. JERARQUÍA EN NOSQL
+   No hay JOINs como en SQL, pero populate() hace algo similar.
+   Es más flexible pero hay que pensar bien las referencias.
+
+2. ÁRBOL DE NAVEGACIÓN
+   Frontend con sidebar que muestra el árbol.
+   Click para expandir/colapsar niveles.
+
+3. BÚSQUEDA DE TEXTO
+   MongoDB tiene $text para búsqueda full-text.
+   Hay que crear índice de texto en los campos relevantes.
+
+================================================================================
+4. CONCLUSIÓN
+================================================================================
+
+Proyecto sencillo pero útil para aprender:
+- Relaciones en MongoDB
+- CRUD con Express
+- Navegación jerárquica en React
+
+================================================================================
+                              FIN DEL DOCUMENTO
+================================================================================
